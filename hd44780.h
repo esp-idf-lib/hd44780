@@ -9,7 +9,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright notice,
  *    this list of conditions and the following disclaimer in the documentation
  *    and/or other materials provided with the distribution.
- * 3. Neither the name of the copyright holder nor the names of itscontributors
+ * 3. Neither the name of the copyright holder nor the names of its contributors
  *    may be used to endorse or promote products derived from this software without
  *    specific prior written permission.
  *
@@ -78,8 +78,8 @@ struct hd44780
         uint8_t e;         //!< GPIO/register bit used for E pin
         uint8_t d4;        //!< GPIO/register bit used for D4 pin
         uint8_t d5;        //!< GPIO/register bit used for D5 pin
-        uint8_t d6;        //!< GPIO/register bit used for D5 pin
-        uint8_t d7;        //!< GPIO/register bit used for D5 pin
+        uint8_t d6;        //!< GPIO/register bit used for D6 pin
+        uint8_t d7;        //!< GPIO/register bit used for D7 pin
         uint8_t bl;        //!< GPIO/register bit used for backlight. Set it `HD44780_NOT_USED` if no backlight used
     } pins;
     hd44780_font_t font;   //!< LCD Font type
@@ -122,6 +122,10 @@ esp_err_t hd44780_clear(const hd44780_t *lcd);
 
 /**
  * @brief Move cursor
+ *
+ * For a 16x1 module, which is an 8x2 controller inside, the visible line is
+ * two halves: columns 0..7 on line 0 and columns 8..15 on line 1. To place the
+ * cursor at visible column 15 use `col = 7, line = 1`.
  *
  * @param lcd LCD descriptor
  * @param col Column

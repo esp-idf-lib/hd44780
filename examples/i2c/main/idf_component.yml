@@ -3,7 +3,5 @@ description: i2c
 dependencies:
   esp-idf-lib/hd44780:
     override_path: ../../../
-  esp-idf-lib/esp_idf_lib_helpers:
-    version: '*'
   esp-idf-lib/pcf8574:
     version: '*'

@@ -9,7 +9,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright notice,
  *    this list of conditions and the following disclaimer in the documentation
  *    and/or other materials provided with the distribution.
- * 3. Neither the name of the copyright holder nor the names of itscontributors
+ * 3. Neither the name of the copyright holder nor the names of its contributors
  *    may be used to endorse or promote products derived from this software without
  *    specific prior written permission.
  *
@@ -38,8 +38,7 @@
  */
 #include <string.h>
 #include <esp_system.h>
-#include <esp_idf_lib_helpers.h>
-#include <ets_sys.h>
+#include <esp_rom_sys.h>
 #include "hd44780.h"
 
 #define MS 1000
@@ -80,10 +79,10 @@
 #define ARG_FS_2_LINES      BV(3)
 #define ARG_FS_FONT_5X10    BV(2)
 
-#define init_delay()   do { ets_delay_us(DELAY_INIT); } while (0)
-#define short_delay()  do { ets_delay_us(DELAY_CMD_SHORT); } while (0)
-#define long_delay()   do { ets_delay_us(DELAY_CMD_LONG); } while (0)
-#define toggle_delay() do { ets_delay_us(DELAY_TOGGLE); } while (0)
+#define init_delay()   do { esp_rom_delay_us(DELAY_INIT); } while (0)
+#define short_delay()  do { esp_rom_delay_us(DELAY_CMD_SHORT); } while (0)
+#define long_delay()   do { esp_rom_delay_us(DELAY_CMD_LONG); } while (0)
+#define toggle_delay() do { esp_rom_delay_us(DELAY_TOGGLE); } while (0)
 
 #define CHECK_ARG(VAL) do { if (!(VAL)) return ESP_ERR_INVALID_ARG; } while (0)
 #define CHECK(x) do { esp_err_t __; if ((__ = x) != ESP_OK) return __; } while (0)
@@ -107,7 +106,7 @@ static esp_err_t write_nibble(const hd44780_t *lcd, uint8_t b, bool rs)
     else
     {
         CHECK(gpio_set_level(lcd->pins.rs, rs));
-        ets_delay_us(1); // Address Setup time >= 60ns.
+        esp_rom_delay_us(1); // Address Setup time >= 60ns.
         CHECK(gpio_set_level(lcd->pins.e, true));
         CHECK(gpio_set_level(lcd->pins.d7, (b >> 3) & 1));
         CHECK(gpio_set_level(lcd->pins.d6, (b >> 2) & 1));
@@ -134,6 +133,13 @@ esp_err_t hd44780_init(const hd44780_t *lcd)
 
     if (!lcd->write_cb)
     {
+        // Without a callback the pin fields are real GPIO numbers, and an
+        // unset field would shift by 255 in the bit mask below
+        CHECK_ARG(lcd->pins.rs < GPIO_NUM_MAX && lcd->pins.e < GPIO_NUM_MAX
+                  && lcd->pins.d4 < GPIO_NUM_MAX && lcd->pins.d5 < GPIO_NUM_MAX
+                  && lcd->pins.d6 < GPIO_NUM_MAX && lcd->pins.d7 < GPIO_NUM_MAX
+                  && (lcd->pins.bl == HD44780_NOT_USED || lcd->pins.bl < GPIO_NUM_MAX));
+
         gpio_config_t io_conf;
         memset(&io_conf, 0, sizeof(gpio_config_t));
         io_conf.mode = GPIO_MODE_OUTPUT;
