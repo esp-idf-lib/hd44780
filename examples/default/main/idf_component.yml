@@ -4,5 +4,3 @@ dependencies:
   esp-idf-lib/hd44780:
     version: '*'
     override_path: ../../../
-  esp-idf-lib/esp_idf_lib_helpers:
-    version: '*'
